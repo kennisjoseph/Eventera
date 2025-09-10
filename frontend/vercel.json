@@ -1,0 +1,11 @@
+# Eventra Frontend - Vercel Deployment Configuration
+
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "build",
+  "installCommand": "npm install",
+  "framework": "create-react-app",
+  "env": {
+    "REACT_APP_API_URL": "https://your-backend-domain.onrender.com/api"
+  }
+}

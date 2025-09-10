@@ -1,0 +1,28 @@
+# This file is used to exclude files and folders from the build output
+# See https://create-react-app.dev/docs/using-the-public-folder/
+
+# Exclude source files
+src/
+
+# Exclude development files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Exclude environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Exclude IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Exclude OS files
+.DS_Store
+Thumbs.db

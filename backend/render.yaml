@@ -1,0 +1,14 @@
+# Eventra Backend - Render Deployment Configuration
+
+# Build command
+npm install
+
+# Start command
+npm start
+
+# Environment variables (set these in Render dashboard)
+# MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/eventra?retryWrites=true&w=majority
+# JWT_SECRET=your-super-secret-jwt-key-here-make-it-long-and-random
+# NODE_ENV=production
+# PORT=10000
+# FRONTEND_URL=https://your-frontend-domain.vercel.app
