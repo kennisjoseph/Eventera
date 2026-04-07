@@ -1,4 +1,4 @@
-# Eventra - Full Stack Event Discovery Platform
+# Eventera - Full Stack Event Discovery Platform
 
 A modern, full-stack event discovery platform built with React and Node.js.
 
