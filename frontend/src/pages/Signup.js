@@ -6,6 +6,7 @@ import { Calendar, Eye, EyeOff, Mail, Lock, User, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const Signup = () => {
+  // Destructuring register as registerUser to avoid conflict with useForm
   const { register: registerUser, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
@@ -17,7 +18,9 @@ const Signup = () => {
     handleSubmit,
     watch,
     formState: { errors },
-  } = useForm();
+  } = useForm({
+    mode: 'onTouched' // Validates as the user types, helpful for mobile users
+  });
 
   const password = watch('password', '');
 
@@ -27,6 +30,11 @@ const Signup = () => {
       navigate('/dashboard', { replace: true });
     }
   }, [isAuthenticated, navigate]);
+
+  // Ensure page starts at the top on mobile
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const interests = [
     'Technology', 'Music', 'Sports', 'Art', 'Food', 
@@ -54,6 +62,7 @@ const Signup = () => {
       }
     } catch (error) {
       console.error('Registration error:', error);
+      toast.error('An unexpected error occurred. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -67,8 +76,9 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8 relative">
+      {/* Container with relative z-10 to stay above background elements */}
+      <div className="max-w-md w-full space-y-8 relative z-10">
         {/* Header */}
         <div className="text-center">
           <Link to="/" className="flex items-center justify-center space-x-2 mb-6">
@@ -100,24 +110,17 @@ const Signup = () => {
                 <input
                   {...register('name', {
                     required: 'Name is required',
-                    minLength: {
-                      value: 2,
-                      message: 'Name must be at least 2 characters'
-                    },
-                    maxLength: {
-                      value: 50,
-                      message: 'Name cannot exceed 50 characters'
-                    }
+                    minLength: { value: 2, message: 'Name must be at least 2 characters' },
+                    maxLength: { value: 50, message: 'Name cannot exceed 50 characters' }
                   })}
                   type="text"
+                  autoComplete="name"
                   className={`input-field pl-10 ${errors.name ? 'border-red-500 focus:ring-red-500' : ''}`}
                   placeholder="Enter your full name"
                 />
               </div>
               {errors.name && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">
-                  {errors.name.message}
-                </p>
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name.message}</p>
               )}
             </div>
 
@@ -139,14 +142,14 @@ const Signup = () => {
                     }
                   })}
                   type="email"
+                  autoComplete="email"
+                  inputMode="email" // Optimizes mobile keyboard
                   className={`input-field pl-10 ${errors.email ? 'border-red-500 focus:ring-red-500' : ''}`}
                   placeholder="Enter your email"
                 />
               </div>
               {errors.email && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">
-                  {errors.email.message}
-                </p>
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.email.message}</p>
               )}
             </div>
 
@@ -162,24 +165,22 @@ const Signup = () => {
                 <input
                   {...register('password', {
                     required: 'Password is required',
-                    minLength: {
-                      value: 6,
-                      message: 'Password must be at least 6 characters'
-                    }
+                    minLength: { value: 6, message: 'Password must be at least 6 characters' }
                   })}
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
                   className={`input-field pl-10 pr-10 ${errors.password ? 'border-red-500 focus:ring-red-500' : ''}`}
                   placeholder="Create a password"
                 />
                 <button
                   type="button"
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center z-20"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
-                    <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                    <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600 pointer-events-none" />
                   ) : (
-                    <Eye className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                    <Eye className="h-5 w-5 text-gray-400 hover:text-gray-600 pointer-events-none" />
                   )}
                 </button>
               </div>
@@ -189,40 +190,26 @@ const Signup = () => {
                 <div className="mt-2 space-y-1">
                   <div className="flex items-center space-x-2 text-xs">
                     <Check className={`w-3 h-3 ${passwordValidation.minLength ? 'text-green-500' : 'text-gray-400'}`} />
-                    <span className={passwordValidation.minLength ? 'text-green-600 dark:text-green-400' : 'text-gray-500'}>
-                      At least 6 characters
-                    </span>
+                    <span className={passwordValidation.minLength ? 'text-green-600' : 'text-gray-500'}>At least 6 characters</span>
                   </div>
                   <div className="flex items-center space-x-2 text-xs">
                     <Check className={`w-3 h-3 ${passwordValidation.hasUpperCase ? 'text-green-500' : 'text-gray-400'}`} />
-                    <span className={passwordValidation.hasUpperCase ? 'text-green-600 dark:text-green-400' : 'text-gray-500'}>
-                      One uppercase letter
-                    </span>
-                  </div>
-                  <div className="flex items-center space-x-2 text-xs">
-                    <Check className={`w-3 h-3 ${passwordValidation.hasLowerCase ? 'text-green-500' : 'text-gray-400'}`} />
-                    <span className={passwordValidation.hasLowerCase ? 'text-green-600 dark:text-green-400' : 'text-gray-500'}>
-                      One lowercase letter
-                    </span>
+                    <span className={passwordValidation.hasUpperCase ? 'text-green-600' : 'text-gray-500'}>One uppercase letter</span>
                   </div>
                   <div className="flex items-center space-x-2 text-xs">
                     <Check className={`w-3 h-3 ${passwordValidation.hasNumbers ? 'text-green-500' : 'text-gray-400'}`} />
-                    <span className={passwordValidation.hasNumbers ? 'text-green-600 dark:text-green-400' : 'text-gray-500'}>
-                      One number
-                    </span>
+                    <span className={passwordValidation.hasNumbers ? 'text-green-600' : 'text-gray-500'}>One number</span>
                   </div>
                 </div>
               )}
               
               {errors.password && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">
-                  {errors.password.message}
-                </p>
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.password.message}</p>
               )}
             </div>
 
             {/* Interests Selection */}
-            <div>
+            <div className="pb-4">
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Interests (optional)
               </label>
@@ -232,42 +219,43 @@ const Signup = () => {
                     key={interest}
                     type="button"
                     onClick={() => toggleInterest(interest)}
-                    className={`flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
+                    className={`flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-all active:scale-95 duration-200 ${
                       selectedInterests.includes(interest)
-                        ? 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300'
-                        : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                        ? 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 ring-1 ring-blue-500'
+                        : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
                     }`}
                   >
-                    <Check className={`w-4 h-4 ${selectedInterests.includes(interest) ? 'opacity-100' : 'opacity-0'}`} />
-                    <span>{interest}</span>
+                    <Check className={`w-4 h-4 pointer-events-none ${selectedInterests.includes(interest) ? 'opacity-100' : 'opacity-0'}`} />
+                    <span className="pointer-events-none">{interest}</span>
                   </button>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Submit Button */}
+          {/* Submit Button - Enhanced for Mobile */}
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full btn-primary flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            style={{ touchAction: 'manipulation' }}
+            className="w-full btn-primary flex items-center justify-center space-x-2 relative z-20 
+                       active:scale-[0.98] active:brightness-95 transition-all
+                       disabled:opacity-50 disabled:cursor-not-allowed py-3 shadow-lg"
           >
             {isLoading ? (
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
             ) : (
-              <>
-                <span>Create account</span>
-              </>
+              <span className="font-semibold pointer-events-none">Create account</span>
             )}
           </button>
 
           {/* Login link */}
-          <div className="text-center">
+          <div className="text-center pb-8">
             <p className="text-sm text-gray-600 dark:text-gray-400">
               Already have an account?{' '}
               <Link
                 to="/login"
-                className="font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+                className="font-bold text-blue-600 hover:text-blue-500 dark:text-blue-400 py-2 px-1"
               >
                 Sign in here
               </Link>
