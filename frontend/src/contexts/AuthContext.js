@@ -38,7 +38,7 @@ export const AuthProvider = ({ children }) => {
     const loadUser = async () => {
       if (token) {
         try {
-          const response = await api.get('/auth/me'); // Hits .../api/auth/me
+          const response = await api.get('/auth/me'); 
           setUser(response.data.user);
         } catch (error) {
           console.error("Session expired");
@@ -46,7 +46,7 @@ export const AuthProvider = ({ children }) => {
           setUser(null);
         }
       }
-      setLoading(false); // Stop loading regardless of result
+      setLoading(false); 
     };
     loadUser();
   }, [token]);
@@ -54,8 +54,6 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     try {
       const response = await api.post('/auth/login', { email, password });
-      
-      // We check for newToken because we saw it was 'undefined' before
       const { token: newToken, user: userData } = response.data;
       
       if (newToken) {
@@ -63,10 +61,8 @@ export const AuthProvider = ({ children }) => {
         setUser(userData);
         toast.success('Login successful!');
         return { success: true };
-      } else {
-        toast.error("Server didn't return a token");
-        return { success: false };
       }
+      return { success: false };
     } catch (error) {
       const message = error.response?.data?.message || 'Login failed';
       toast.error(message);
@@ -76,15 +72,17 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (userData) => {
     try {
-      const response = await axios.post('/api/auth/register', userData);
+      // FIX: Changed 'axios' to 'api' and path to '/auth/register'
+      const response = await api.post('/auth/register', userData);
       const { token: newToken, user: newUser } = response.data;
       
-      localStorage.setItem('token', newToken);
-      setToken(newToken);
-      setUser(newUser);
-      
-      toast.success('Registration successful!');
-      return { success: true };
+      if (newToken) {
+        setToken(newToken);
+        setUser(newUser);
+        toast.success('Registration successful!');
+        return { success: true };
+      }
+      return { success: false };
     } catch (error) {
       const message = error.response?.data?.message || 'Registration failed';
       toast.error(message);
@@ -93,16 +91,15 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
     setToken(null);
     setUser(null);
-    delete axios.defaults.headers.common['Authorization'];
     toast.success('Logged out successfully');
   };
 
   const updateProfile = async (profileData) => {
     try {
-      const response = await axios.put('/api/auth/profile', profileData);
+      // FIX: Changed 'axios' to 'api' and path to '/auth/profile'
+      const response = await api.put('/auth/profile', profileData);
       setUser(response.data.user);
       toast.success('Profile updated successfully!');
       return { success: true };
@@ -118,14 +115,22 @@ export const AuthProvider = ({ children }) => {
     token,
     loading,
     login,
+    register, // FIX: Added register here so your Signup page can see it!
     logout,
+    updateProfile,
     isAuthenticated: !!user
   };
 
   return (
     <AuthContext.Provider value={value}>
-      {/* 4. Only show the app once the initial auth check is done */}
-      {!loading ? children : <div className="loading-screen">Waking up server...</div>}
+      {!loading ? children : (
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+          <div className="text-center">
+            <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-gray-600 dark:text-gray-400">Waking up server...</p>
+          </div>
+        </div>
+      )}
     </AuthContext.Provider>
   );
 };
