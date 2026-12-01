@@ -35,7 +35,7 @@ A modern, full-stack event discovery platform built with React and Node.js.
 ## 📁 Project Structure
 
 ```
-Eventra/
+Eventera/
 ├── backend/
 │   ├── models/          # MongoDB models
 │   ├── routes/          # API routes
@@ -66,7 +66,7 @@ Eventra/
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd Eventra/backend
+   cd Eventera/backend
    ```
 
 2. **Install dependencies**
@@ -81,7 +81,7 @@ Eventra/
    
    Update `.env` with your configuration:
    ```env
-   MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/eventra?retryWrites=true&w=majority
+   MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/eventera?retryWrites=true&w=majority
    JWT_SECRET=your-super-secret-jwt-key-here-make-it-long-and-random
    PORT=5000
    NODE_ENV=development
