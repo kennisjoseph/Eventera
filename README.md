@@ -244,4 +244,4 @@ If you have any questions or need help, please open an issue on GitHub.
 
 ---
 
-**Eventra** - Discover amazing events and connect with your community! 🎉
+**Eventera** - Discover amazing events and connect with your community! 🎉
